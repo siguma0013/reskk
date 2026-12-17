@@ -1,0 +1,8 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+[tools]
+"npm:@emacs-eask/cli" = "0.12.9"
+
+[tasks.test]
+description = "テストコード実行"
+run = "eask test ert test/*.el"
