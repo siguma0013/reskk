@@ -5,14 +5,9 @@ name: Copilot Setup Steps
 # GitHub Actions 上の Copilot cloud agent 用に Emacs と Eask を準備する。
 # デフォルトブランチに反映後、GitHub Actions 環境で有効になる。
 # Copilot の cloud sandbox には適用されない。
-# push / pull_request は設定変更時の検証用。workflow_dispatch で手動実行もできる。
+# pull_request は設定変更時の検証用。workflow_dispatch で手動実行もできる。
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/copilot-setup-steps.yaml
-      - Eask
-      - mise.toml
   pull_request:
     paths:
       - .github/workflows/copilot-setup-steps.yaml
