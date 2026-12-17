@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  checks:
+    name: Format, lint, and test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Emacs
+        uses: purcell/setup-emacs@master
+        with:
+          version: 30.2
+
+      - name: Set up tools
+        uses: jdx/mise-action@v5
+
+      - name: Run ERT tests
+        run: mise run test
