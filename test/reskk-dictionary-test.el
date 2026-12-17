@@ -24,18 +24,17 @@
       (delete-file file-path))))
 
 (ert-deftest reskk-dictionary-parse-json-object ()
-  ;; テスト観点: JSON オブジェクトがハッシュテーブルへ変換されること。
+  "JSON オブジェクトをハッシュテーブルに変換できること。
+単一候補・複数候補・日本語キーを正しく読み込むこと。"
   (let ((dictionary
          (reskk-dictionary-test--parse-json
           "{\"あ\":[\"亜\"],\"あい\":[\"哀\",\"愛\"]}")))
     (should (hash-table-p dictionary))
-    ;; テスト観点: 単一候補のキーが正しく読み込まれること。
     (should (equal (gethash "あ" dictionary) '("亜")))
-    ;; テスト観点: 複数候補の配列と日本語キーが正しく読み込まれること。
     (should (equal (gethash "あい" dictionary) '("哀" "愛")))))
 
 (ert-deftest reskk-search-dictionary-returns-candidates ()
-  ;; テスト観点: 登録済みキーは候補配列を返し、未登録キーは候補を返さないこと。
+  "登録済みキーから候補配列を返し、未登録キーからは nil を返すこと。"
   (let ((reskk-dictionary
          (reskk-dictionary-test--parse-json
           "{\"あい\":[\"哀\",\"愛\"]}")))

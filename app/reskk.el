@@ -1,10 +1,10 @@
 ;;; reskk.el --- SKK 再実装 (最小構成) -*- lexical-binding: t; -*-
 
 ;; Author: Your Name
-;; Version: 0.1
-;; Package-Requires: ()
+;; Version: 0.1.0
+;; Package-Requires: ((emacs "30.2"))
 ;; Keywords: input, japanese
-;; URL: https://github.com/siguma0013/skk-rewrite
+;; URL: https://github.com/siguma0013/reskk
 
 ;;; Commentary:
 
