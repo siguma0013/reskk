@@ -58,23 +58,29 @@
     (reskk-display-overlay-fragment (if (string= fragment (reskk-get-separater)) nil fragment)))
   )
 
+;; ローマ字→かなの1文字分の遷移(バッファや状態には触れない)
+;; 戻り値は (確定ノード . 新しいfragment)。確定しないときノードはnil
+(defun reskk-input-step (fragment char)
+  (let* ((new-fragment (concat fragment char))
+          (node (reskk-find-node new-fragment))) ; 木構造の検索結果
+    (cond
+      ((null node)                      ; ノードが取得できなかったとき
+        (cons nil char))
+      ((reskk-tree-is-leaf node)        ; ノードが末端のとき
+        (cons node (reskk-tree-node-pending node)))
+      (t                                ; ノードが途中のとき
+        (cons nil new-fragment)))))
+
 ;; ひらがなorカタカナ入力関数
 (defun reskk-insert-kana (call-back)
   (let* ((keycode last-command-event)       ; キーコード
           (char (char-to-string keycode))   ; 入力文字列
-          (fragment (concat reskk-input-fragment char)) ; かな変換中文字列
-          (node (reskk-find-node fragment))) ; 木構造の検索結果
+          (result (reskk-input-step reskk-input-fragment char)))
     (message "HIT: %d => %s" keycode char)
 
-    (setq reskk-input-fragment
-      (cond
-        ((null node)                    ; ノードが取得できなかったとき
-          char)
-        ((reskk-tree-is-leaf node)      ; ノードが末端のとき
-          (funcall call-back node)
-          (reskk-tree-node-pending node))
-        (t                              ; ノードが途中のとき
-          fragment)))
+    (when (car result)
+      (funcall call-back (car result)))
+    (setq reskk-input-fragment (cdr result))
     )
 
   (reskk-update-overlay)
@@ -87,21 +93,14 @@
 
   (let* ((char (char-to-string last-command-event))
           (old-fragment reskk-input-fragment)
-          (new-fragment (concat reskk-input-fragment char))
-          (node (reskk-find-node new-fragment)))
+          (result (reskk-input-step old-fragment char)))
 
     (message "OLD-FRAGMENT:%s" old-fragment)
-    (message "NEW-FRAGMENT:%s" new-fragment)
+    (message "NEW-FRAGMENT:%s" (concat old-fragment char))
 
-    (setq reskk-input-fragment
-      (cond
-        ((null node)                    ; ノードが取得できなかったとき
-          char)
-        ((reskk-tree-is-leaf node)      ; ノードが末端のとき
-          (insert (reskk-tree-node-value node))
-          (reskk-tree-node-pending node))
-        (t                              ; ノードが途中のとき
-          new-fragment)))
+    (when (car result)
+      (insert (reskk-tree-node-value (car result))))
+    (setq reskk-input-fragment (cdr result))
 
     (when-let* ((is-auto-convert (and (reskk-is-convert-okurigana) (null reskk-input-fragment)))
                  (display-word (buffer-substring-no-properties (reskk-get-overlay-start) (point)))
@@ -144,18 +143,11 @@
 
   (let* ((keycode last-command-event)       ; キーコード
           (char (char-to-string (reskk-convert-upper-to-lower keycode))) ; 入力文字列
-          (fragment (concat reskk-input-fragment char)) ; かな変換中文字列
-          (node (reskk-find-node fragment))) ; 木構造の検索結果
+          (result (reskk-input-step reskk-input-fragment char)))
 
-    (setq reskk-input-fragment
-      (cond
-        ((null node)       ; ノードが取得できなかったとき
-          char)
-        ((reskk-tree-is-leaf node)      ; ノードが末端のとき
-          (insert (reskk-tree-node-value node))
-          (reskk-tree-node-pending node))
-        (t                   ; ノードが途中のとき
-          fragment)))
+    (when (car result)
+      (insert (reskk-tree-node-value (car result))))
+    (setq reskk-input-fragment (cdr result))
 
     (message "KEYCODE:%s" keycode)
     (message "CHAR:%s" char)
@@ -207,21 +199,21 @@
   (reskk-reset-overlay)
   )
 
-(defun reskk-select-next-convert ()
-  (interactive)
-  (message "[Re:skk-mode]reskk-select-next-convert")
+;; 候補インデックスをdelta分移動する共通処理(範囲外なら何もしない)
+(defun reskk-select-convert-by (delta)
   (message "CURRENT-INDEX:%s" reskk-input-option-index)
 
-  (when-let* ((next-index (1+ reskk-input-option-index))
-               (is-within (< next-index (length reskk-input-options))))
-    (setq reskk-input-option-index next-index)
+  (let ((new-index (+ reskk-input-option-index delta)))
+    (when (and (>= new-index 0) (< new-index (length reskk-input-options)))
+      (setq reskk-input-option-index new-index)
 
-    (message "UPDATE-INDEX:%s" reskk-input-option-index)
+      (message "UPDATE-INDEX:%s" reskk-input-option-index)
 
-    (setq reskk-input-option
-      (concat
-        (nth reskk-input-option-index reskk-input-options)
-        reskk-input-okurigana
+      (setq reskk-input-option
+        (concat
+          (nth reskk-input-option-index reskk-input-options)
+          reskk-input-okurigana
+          )
         )
       )
     )
@@ -229,26 +221,16 @@
   (reskk-update-overlay)
   )
 
+(defun reskk-select-next-convert ()
+  (interactive)
+  (message "[Re:skk-mode]reskk-select-next-convert")
+  (reskk-select-convert-by 1)
+  )
+
 (defun reskk-select-prev-convert ()
   (interactive)
   (message "[Re:skk-mode]reskk-select-prev-convert")
-  (message "CURRENT-INDEX:%s" reskk-input-option-index)
-
-  (when-let* ((prev-index (1- reskk-input-option-index))
-               (is-within (>= prev-index 0)))
-    (setq reskk-input-option-index prev-index)
-
-    (message "UPDATE-INDEX:%s" reskk-input-option-index)
-
-    (setq reskk-input-option
-      (concat
-        (nth reskk-input-option-index reskk-input-options)
-        reskk-input-okurigana
-        )
-      )
-    )
-
-  (reskk-update-overlay)
+  (reskk-select-convert-by -1)
   )
 
 ;; ひらがなをカタカナに変換する関数
