@@ -201,35 +201,48 @@
 
 ;; 候補インデックスをdelta分移動する共通処理(範囲外なら何もしない)
 (defun reskk-select-convert-by (delta)
+  ;; 移動前のインデックスをログ出力
   (message "CURRENT-INDEX:%s" reskk-input-option-index)
 
+  ;; 移動後のインデックスを算出
   (let ((new-index (+ reskk-input-option-index delta)))
+    ;; 候補リストの範囲内のときだけ移動する
     (when (and (>= new-index 0) (< new-index (length reskk-input-options)))
+      ;; 現在の候補インデックスを更新
       (setq reskk-input-option-index new-index)
 
+      ;; 更新後のインデックスをログ出力
       (message "UPDATE-INDEX:%s" reskk-input-option-index)
 
+      ;; 表示用候補を「選択中の候補 + 送り仮名」で再構築
       (setq reskk-input-option
         (concat
+          ;; 選択中の候補
           (nth reskk-input-option-index reskk-input-options)
+          ;; 送り仮名(無ければnil)
           reskk-input-okurigana
           )
         )
       )
     )
 
+  ;; 範囲外でも表示は最新状態に更新
   (reskk-update-overlay)
   )
 
+;; 次の候補を選択するコマンド
 (defun reskk-select-next-convert ()
   (interactive)
   (message "[Re:skk-mode]reskk-select-next-convert")
+  ;; インデックスを+1する
   (reskk-select-convert-by 1)
   )
 
+;; 前の候補を選択するコマンド
 (defun reskk-select-prev-convert ()
   (interactive)
   (message "[Re:skk-mode]reskk-select-prev-convert")
+  ;; インデックスを-1する
   (reskk-select-convert-by -1)
   )
 
