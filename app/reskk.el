@@ -45,7 +45,7 @@
 
 (keymap-set reskk-half-alphabet-keymap "C-j" #'reskk-activate-hiragana)
 (keymap-set reskk-hiragana-convert-keymap "C-j" #'reskk-activate-start)
-(keymap-set reskk-hiragana-select-keymap "C-j" #'reskk-insert-convert-confirm)
+(keymap-set reskk-hiragana-select-keymap "C-j" #'reskk-convert-confirm)
 (keymap-set reskk-hiragana-select-keymap "C-n" #'reskk-select-next-convert)
 (keymap-set reskk-hiragana-select-keymap "C-p" #'reskk-select-prev-convert)
 
@@ -105,7 +105,7 @@
                                 reskk-backward-char
                                 reskk-activate-convert
                                 reskk-activate-start
-                                reskk-insert-convert-confirm
+                                reskk-convert-confirm
                                 reskk-convert-insert
                                 reskk-shift-insert
                                 reskk-select-prev-convert
@@ -149,9 +149,23 @@
 
 (defun reskk-activate-start ()
   (interactive)
-  (setq reskk-convert-state 'SELECT)
-  (reskk-set-state 'HIRAGANA)
-  (reskk-insert-convert-start)
+  (when-let* ((search-word
+                (buffer-substring-no-properties
+                  (reskk-get-overlay-start) (point))))
+    (reskk-convert-start search-word)
+    (reskk-update-overlay reskk-input-fragment reskk-convert-option))
+  )
+
+(defun reskk-select-next-convert ()
+  (interactive)
+  (reskk-convert-next)
+  (reskk-update-overlay reskk-input-fragment reskk-convert-option)
+  )
+
+(defun reskk-select-prev-convert ()
+  (interactive)
+  (reskk-convert-prev)
+  (reskk-update-overlay reskk-input-fragment reskk-convert-option)
   )
 
 ;; デフォカラー取得

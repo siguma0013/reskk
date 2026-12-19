@@ -4,6 +4,7 @@
 
 
 ;;; Code:
+(require 'reskk-state)
 
 ;; 変換中オーバーレイ
 (defvar-local reskk-overlay nil)
@@ -73,6 +74,17 @@
     (overlay-put reskk-overlay 'display nil)
     (overlay-put reskk-overlay 'after-string nil)
     ))
+
+(defun reskk-update-overlay (fragment option)
+  (reskk-display-overlay-marker (reskk-get-marker))
+  (reskk-display-overlay-option option)
+
+  (let* ((fragment (concat (reskk-get-separater) fragment)))
+    (message "DISPLAY-FRAGMENT:%s" fragment)
+    ;; 表示するfragmentがseparaterと一緒だったら表示すべきものはない
+    (reskk-display-overlay-fragment
+      (if (string= fragment (reskk-get-separater)) nil fragment)))
+  )
 
 (defun reskk-display-overlay-marker (text)
   (reskk-make-overlay)
