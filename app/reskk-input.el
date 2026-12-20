@@ -48,11 +48,15 @@
 (defun reskk-insert-kana (call-back)
   (let* ((keycode last-command-event)       ; キーコード
           (char (char-to-string keycode))   ; 入力文字列
-          (result (reskk-input-step reskk-input-fragment char)))
+          (result (reskk-input-step reskk-input-fragment char))) ; ローマ字→かな変換の結果
+
     (message "HIT: %d => %s" keycode char)
 
+    ;; 末端ノードが見つかった場合
     (when (car result)
       (funcall call-back (car result)))
+
+    ;; フラグメントバッファの更新
     (setq reskk-input-fragment (cdr result))
     )
 
@@ -64,15 +68,18 @@
   (interactive)
   (message "[Re:skk-mode] reskk-convert-insert")
 
-  (let* ((char (char-to-string last-command-event))
-          (old-fragment reskk-input-fragment)
-          (result (reskk-input-step old-fragment char)))
+  (let* ((char (char-to-string last-command-event)) ; 入力文字列
+          (old-fragment reskk-input-fragment)       ; 旧フラグメント
+          (result (reskk-input-step old-fragment char))) ; ローマ字→かな変換の結果
 
     (message "OLD-FRAGMENT:%s" old-fragment)
     (message "NEW-FRAGMENT:%s" (concat old-fragment char))
 
+    ;; 末端ノードが見つかった場合
     (when (car result)
       (insert (reskk-tree-node-value (car result))))
+
+    ;; フラグメントバッファの更新
     (setq reskk-input-fragment (cdr result))
 
     (when-let* ((is-auto-convert (and (reskk-is-convert-okurigana) (null reskk-input-fragment)))
@@ -91,6 +98,7 @@
   (reskk-update-overlay reskk-input-fragment reskk-convert-option)
   )
 
+;; モード切り替えタイムミング向け入力関数
 (defun reskk-shift-insert ()
   (interactive)
   (message "[Re:skk-mode] reskk-shift-insert")
@@ -99,10 +107,13 @@
 
   (let* ((keycode last-command-event)       ; キーコード
           (char (char-to-string (reskk-convert-upper-to-lower keycode))) ; 入力文字列
-          (result (reskk-input-step reskk-input-fragment char)))
+          (result (reskk-input-step reskk-input-fragment char))) ; ローマ字→かな変換の結果
 
+    ;; 末端ノードが見つかった場合
     (when (car result)
       (insert (reskk-tree-node-value (car result))))
+
+    ;; フラグメントバッファの更新
     (setq reskk-input-fragment (cdr result))
 
     (message "KEYCODE:%s" keycode)
