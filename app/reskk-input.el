@@ -150,7 +150,7 @@
 ;; 変換中バッファ削除関数
 (defun reskk-clear-buffer ()
   (setq reskk-input-fragment nil)
-  (reskk-update-overlay reskk-input-fragment nil)
+  (reskk-update-overlay reskk-input-fragment reskk-convert-option)
   )
 
 (provide 'reskk-input)
