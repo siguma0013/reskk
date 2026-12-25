@@ -27,6 +27,9 @@
 (defun reskk-search-dictionary (key)
   (gethash key reskk-dictionary))
 
-(setq reskk-dictionary (reskk-dictionary-parse reskk-dictionary-file-path))
+(defun reskk-load-dictionary ()
+  "設定された辞書ファイルを読み込み、現在の辞書を置き換える。"
+  (interactive)
+  (setq reskk-dictionary (reskk-dictionary-parse reskk-dictionary-file-path)))
 
 (provide 'reskk-dictionary)
