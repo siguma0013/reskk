@@ -2,17 +2,7 @@
 
 (require 'ert)
 (require 'cl-lib)
-
-;; 辞書の初期化時にユーザーのファイルを参照しない。
-(defvar reskk-dictionary-file-path)
-(let ((reskk-dictionary-file-path
-       (make-temp-file "reskk-input-bootstrap-" nil ".json")))
-  (unwind-protect
-      (progn
-        (with-temp-file reskk-dictionary-file-path
-          (insert "{}"))
-        (require 'reskk-input))
-    (delete-file reskk-dictionary-file-path)))
+(require 'reskk-input)
 
 (defun reskk-input-test--input-result (command fragment event kind value pending)
   "COMMAND の入力結果と外部呼び出しを、指定されたノードの条件で返す。"

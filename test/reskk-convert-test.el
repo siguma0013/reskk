@@ -1,17 +1,7 @@
 ;;; reskk-convert-test.el --- Tests for reskk-convert -*- lexical-binding: t; -*-
 
 (require 'ert)
-
-;; ユーザー辞書に依存しないよう、一時ファイルを使ってライブラリを読み込む。
-(defvar reskk-dictionary-file-path)
-(let ((reskk-dictionary-file-path
-       (make-temp-file "reskk-convert-bootstrap-" nil ".json")))
-  (unwind-protect
-      (progn
-        (with-temp-file reskk-dictionary-file-path
-          (insert "{}"))
-        (require 'reskk-convert))
-    (delete-file reskk-dictionary-file-path)))
+(require 'reskk-convert)
 
 (ert-deftest reskk-convert-start-initializes-candidates ()
   "候補検索結果の先頭を選択し、送り仮名を表示候補に付けること。"
