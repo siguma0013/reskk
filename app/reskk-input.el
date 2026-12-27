@@ -105,9 +105,11 @@
 
   (reskk-state-shift-event)
 
-  (let* ((keycode last-command-event)       ; キーコード
+  (let* ((keycode last-command-event)   ; キーコード
           (char (char-to-string (reskk-convert-upper-to-lower keycode))) ; 入力文字列
-          (result (reskk-input-step reskk-input-fragment char))) ; ローマ字→かな変換の結果
+          (result (reskk-input-step reskk-input-fragment char)) ; ローマ字→かな変換の結果
+          (okurigana-first-fragment (or reskk-input-fragment char)) ; 送り仮名の1音目
+          )
 
     ;; 末端ノードが見つかった場合
     (when (car result)
@@ -119,12 +121,20 @@
     ;; フラグメントバッファの更新
     (setq reskk-input-fragment (cdr result))
 
-    (message "KEYCODE:%s" keycode)
-    (message "CHAR:%s" char)
-    (message "FRAGMENT:%s" reskk-input-fragment)
+    ;; 送り仮名の自動変換
+    (when-let* (
+                 ;; モードの整合性確認
+                 (is-auto-convert (and (reskk-is-convert-okurigana) (null reskk-input-fragment)))
+                 ;; 表示文字列の取得
+                 (display-word (buffer-substring-no-properties (reskk-get-overlay-start) (point)))
+                 ;; 辞書検索キーワードの生成
+                 (search-word (concat (substring display-word 0 -1) okurigana-first-fragment)))
+      (reskk-convert-start search-word
+        (substring display-word -1 (length display-word)))
+      )
     )
 
-  (reskk-update-overlay reskk-input-fragment nil)
+  (reskk-update-overlay reskk-input-fragment reskk-convert-option)
   )
 
 ;; ひらがなをカタカナに変換する関数
