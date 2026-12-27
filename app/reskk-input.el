@@ -111,6 +111,9 @@
 
     ;; 末端ノードが見つかった場合
     (when (car result)
+      ;; overlayの作成
+      (reskk-display-overlay-marker (reskk-get-marker))
+      ;; 文字の入力
       (insert (reskk-tree-node-value (car result))))
 
     ;; フラグメントバッファの更新
